@@ -2766,7 +2766,8 @@ body[class] {
     .kovpack-about__story-inner { grid-template-columns: minmax(0, 1fr); }
     .kovpack-about__hero-copy { max-width: 760px; }
     .page__content .kovpack-about__hero h1 { font-size: 56px; }
-    .kovpack-about__hero-media { aspect-ratio: 4 / 3; }
+    /* The team photo keeps its 16:10 frame, so nobody at the sides is cut off. */
+    .kovpack-about__hero-media { aspect-ratio: 16 / 10; }
     .kovpack-about__story-copy { max-width: 760px; }
     .kovpack-about__story-media { aspect-ratio: 16 / 10; }
     .kovpack-about__founder-inner { grid-template-columns: minmax(0, 1fr); gap: 36px; }
