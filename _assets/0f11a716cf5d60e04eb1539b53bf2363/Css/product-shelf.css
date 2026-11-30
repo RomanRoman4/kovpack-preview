@@ -93,7 +93,12 @@
     /* Unrolled kraft, a little lighter than the roll it comes from (#b29a84). */
     --shelf-paper: #bfa58b;
     --shelf-dark: #241a12;
-    --shelf-ease: cubic-bezier(.65, 0, .25, 1);
+    /* One clock for the whole opening: the card widening, the roll moving to
+     * its edge and the web running out all share this duration and curve, so
+     * nothing races ahead, stalls or swings back (owner, 2026-11-30). It
+     * starts gently and settles softly, with no overshoot. */
+    --shelf-ease: cubic-bezier(.4, 0, .2, 1);
+    --shelf-time: .75s;
     color: var(--shelf-ink);
 }
 .kovpack-shelf *,
@@ -103,21 +108,27 @@
     display: flex;
     gap: 16px;
     height: 680px;
+    /* The row is the unit for the closed width below. */
+    container: kovpack-shelf-row / inline-size;
 }
 
 .kovpack-shelf__item {
-    position: relative;
     /* Closed cards take a share of the row (at most 300px), so the open one
-     * keeps enough room at every width and for any number of products. */
-    flex: 0 0 clamp(180px, 19%, 300px);
+     * keeps enough room at every width and for any number of products. As a
+     * share of the row (not of the card), the roll and web can aim at a
+     * closed card's middle while the card itself is still changing width. */
+    --closed-w: clamp(180px, 19cqi, 300px);
+    position: relative;
+    flex: 0 0 var(--closed-w);
     min-width: 0;
     overflow: hidden;
     border-radius: 18px;
     background: #efebe5;
-    transition: flex-basis .7s var(--shelf-ease), flex-grow .7s var(--shelf-ease), background .4s;
+    transition: flex-basis var(--shelf-time) var(--shelf-ease), flex-grow var(--shelf-time) var(--shelf-ease), background .4s;
 }
-/* Hover never changes a card's width: the open sheet must not move or reflow
- * while the pointer passes over the other rolls (owner, 2026-11-05). */
+/* Pointing at a roll opens it (product-shelf.js), so hover itself only tints
+ * the card: no lift, tilt or peek that the opening would then have to undo
+ * (owner, 2026-11-30: that undo read as a jump). */
 .kovpack-shelf__item:not(.is-active):hover { background: #ebe6de; }
 .kovpack-shelf__item.is-active { flex: 1 0 0; background: #ece7df; }
 
@@ -169,12 +180,8 @@
     /* The sheet's contents are laid out by the sheet's own width. */
     container: kovpack-sheet / inline-size;
     filter: drop-shadow(0 2px 2px rgb(60 40 20 / 14%)) drop-shadow(0 18px 22px rgb(60 40 20 / 18%));
-    transition: width .8s var(--shelf-ease), top .8s var(--shelf-ease), height .8s var(--shelf-ease);
+    transition: width var(--shelf-time) var(--shelf-ease), top var(--shelf-time) var(--shelf-ease), height var(--shelf-time) var(--shelf-ease);
 }
-/* A short peek of the web, inside the closed card's own width. It stays put
- * while the roll lifts and tips, so its start sits a little lower then
- * (owner, 2026-11-05: realistic). */
-.kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__paper { width: min(136px, 100% - var(--roll-x) - var(--roll-w) / 2 - 24px); }
 /* Open: the mask's wavy top band starts 4px down, so the box starts 4px above
  * the roll and the visible edge meets the roll's very top. */
 .kovpack-shelf__item.is-active .kovpack-shelf__paper {
@@ -235,12 +242,15 @@
     min-width: 0;
     max-width: none;
     padding: 32px 44px 32px calc(var(--roll-w) / 2 + 40px);
-    /* Closed items hide their details completely once the fade is over. */
+    /* Closed items hide their details completely once the fade is over. The
+     * text leaves quickly, before the shrinking sheet squeezes it, and comes
+     * in once the sheet is nearly at full width, so it never visibly rewraps
+     * or resizes while the web is still running out. */
     visibility: hidden;
     opacity: 0;
-    transition: opacity .3s, visibility 0s .3s;
+    transition: opacity .2s, visibility 0s .2s;
 }
-.kovpack-shelf__item.is-active .kovpack-shelf__content { visibility: visible; opacity: 1; transition: opacity .4s .45s, visibility 0s; }
+.kovpack-shelf__item.is-active .kovpack-shelf__content { visibility: visible; opacity: 1; transition: opacity .4s .5s, visibility 0s; }
 
 .kovpack-shelf__photo {
     position: relative;
@@ -253,12 +263,12 @@
     box-shadow: 0 1px 1px rgb(60 40 20 / 18%), 0 14px 26px -12px rgb(40 25 10 / 45%);
     transform: rotate(-2.5deg) translateY(10px);
     opacity: 0;
-    transition: transform .3s, opacity .3s;
+    transition: transform .2s, opacity .2s;
 }
 .kovpack-shelf__item.is-active .kovpack-shelf__photo {
     transform: rotate(-2.5deg);
     opacity: 1;
-    transition: transform .7s .55s cubic-bezier(.3, 1.3, .5, 1), opacity .5s .55s;
+    transition: transform .6s .55s cubic-bezier(.2, .8, .2, 1), opacity .45s .55s;
 }
 /* A strip of masking tape holds the print to the sheet. */
 .kovpack-shelf__photo::before {
@@ -400,7 +410,6 @@
     height: var(--roll-h);
     filter: drop-shadow(1px 2px 2px rgb(40 25 10 / 22%)) drop-shadow(12px 16px 18px rgb(40 25 10 / 22%));
     pointer-events: none;
-    transition: transform .5s cubic-bezier(.3, 1.4, .5, 1);
 }
 .kovpack-shelf__roll::before {
     content: "";
@@ -412,27 +421,23 @@
     height: 34px;
     border-radius: 50%;
     background: radial-gradient(closest-side, rgb(40 25 10 / 42%), rgb(40 25 10 / 16%) 60%, rgb(40 25 10 / 0%));
-    transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), opacity .5s;
 }
-.kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__roll { transform: translateY(-6px) rotate(-1deg); }
-.kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__roll::before { transform: translateY(6px) scaleX(.9); opacity: .7; }
 .kovpack-shelf__roll img { display: block; width: 100%; height: 100%; }
 
-/* Desktop row: a closed card shows its roll and name centred. On hover the
- * roll glides a little to the left (and lifts, as above) to let the web peek
- * out from its middle; opening the card takes it to the card's edge
- * (owner, 2026-11-05: a short slide, not all the way). */
+/* Desktop row: a closed card shows its roll and name centred; opening the
+ * card takes the roll to the card's edge (owner, 2026-11-05: a short slide,
+ * not all the way). The closed place is the middle of a closed card's width,
+ * not 50% of the card: a percentage would follow the card while it widens
+ * and push the roll right before it moves left. */
 @media (min-width: 1024px) {
-    .kovpack-shelf { --hover-slide: 22px; }
     .kovpack-shelf__roll {
-        left: calc(50% - var(--roll-w) / 2);
-        transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), left .65s cubic-bezier(.22, .75, .22, 1);
+        left: calc(var(--closed-w) / 2 - var(--roll-w) / 2);
+        transition: left var(--shelf-time) var(--shelf-ease);
     }
-    .kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__roll { left: calc(50% - var(--roll-w) / 2 - var(--hover-slide)); }
     .kovpack-shelf__item.is-active .kovpack-shelf__roll { left: var(--roll-x); }
-    /* The web leaves from the roll's middle wherever the roll stands. */
-    .kovpack-shelf__paper { left: calc(50% - var(--hover-slide)); transition: width .8s var(--shelf-ease), top .8s var(--shelf-ease), height .8s var(--shelf-ease), left .65s cubic-bezier(.22, .75, .22, 1); }
-    .kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__paper { width: min(136px, 50% + var(--hover-slide) - 20px); }
+    /* The web leaves from the roll's middle wherever the roll stands, on the
+     * same clock as the roll. */
+    .kovpack-shelf__paper { left: calc(var(--closed-w) / 2); transition: width var(--shelf-time) var(--shelf-ease), top var(--shelf-time) var(--shelf-ease), height var(--shelf-time) var(--shelf-ease), left var(--shelf-time) var(--shelf-ease); }
     .kovpack-shelf__item.is-active .kovpack-shelf__paper { left: calc(var(--roll-x) + var(--roll-w) / 2); }
     .kovpack-shelf__label { text-align: center; }
     /* Preview option (product-shelf.js): the name above the roll instead of
@@ -469,9 +474,7 @@
     .kovpack-shelf__item:not(.is-active):hover { flex: none; background: #ece7df; }
     .kovpack-shelf__toggle { display: none; }
     .kovpack-shelf { --roll-x: 16px; --roll-y: 24px; --roll-w: 80px; --roll-h: 302px; }
-    .kovpack-shelf__roll { transform: none !important; }
     .kovpack-shelf__paper,
-    .kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__paper,
     .kovpack-shelf__item.is-active .kovpack-shelf__paper {
         position: relative;
         top: auto;
@@ -528,8 +531,6 @@
     .kovpack-shelf *,
     .kovpack-shelf *::before,
     .kovpack-shelf *::after { transition-duration: .01ms !important; transition-delay: 0s !important; }
-    .kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__roll,
-    .kovpack-shelf__item:not(.is-active):hover .kovpack-shelf__roll::before { transform: none; }
 }
 
 
