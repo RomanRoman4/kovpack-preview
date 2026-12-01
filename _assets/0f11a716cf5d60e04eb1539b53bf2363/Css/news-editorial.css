@@ -18,13 +18,13 @@
     margin: 0 0 8px;
 }
 .kovpack-news--editorial .kovpack-news__image .image { aspect-ratio: 16 / 10; }
-/* News archive (owner, 2026-12-01: more modern, in the site's own look).
- * An intro with eyebrow, large title and lead; the newest post is the lead
- * story across the full width, the others follow as cards, two per row.
- * Each post carries an optional topic tag whose dot takes a product label
- * colour (data-news-tone: teal, orange, blue). Photos run edge to edge in
- * their card and zoom in slightly on hover. Any number of posts works: the
- * lead is simply the first one. */
+/* News archive (owner, 2026-12-01: a list to scroll through, as in the
+ * news sections of the big publishers, in the site's own look). An intro
+ * with eyebrow, large title and lead, then one post per row between thin
+ * rules: photo on the left, topic tag and date, headline, lead paragraph
+ * and body on the right. No boxes. Each post carries an optional topic tag
+ * whose dot takes a product label colour (data-news-tone: teal, orange,
+ * blue). Photos zoom in slightly on hover. Any number of posts works. */
 .kovpack-newsroom__intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
@@ -32,8 +32,7 @@
     align-items: end;
     column-gap: clamp(24px, 5vw, 96px);
     padding-bottom: clamp(24px, 3vw, 40px);
-    margin-bottom: clamp(28px, 4vw, 56px);
-    border-bottom: 1px solid var(--kovpack-line);
+    border-bottom: 1px solid var(--kovpack-ink);
 }
 .kovpack-newsroom__eyebrow {
     grid-area: eyebrow;
@@ -74,26 +73,30 @@
 }
 
 .kovpack-editorial__posts--news {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(20px, 2.4vw, 32px);
+    display: block;
+    counter-reset: none;
 }
-.kovpack-editorial__posts--news .kovpack-editorial__post {
+.kovpack-editorial .kovpack-editorial__posts--news .kovpack-editorial__post {
     --news-tone: var(--kovpack-brand);
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    overflow: hidden;
-    border-radius: calc(var(--corners-l) * 1.5);
-    transition: border-color .3s ease, box-shadow .4s var(--kovpack-ease), translate .4s var(--kovpack-ease);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 64px);
+    padding: clamp(28px, 3.4vw, 48px) 0;
+    border: 0;
+    border-bottom: 1px solid var(--kovpack-line);
+    border-radius: 0;
+    background: none;
 }
 .kovpack-editorial__posts--news .kovpack-editorial__post[data-news-tone="orange"] { --news-tone: var(--kovpack-label-orange); }
 .kovpack-editorial__posts--news .kovpack-editorial__post[data-news-tone="blue"] { --news-tone: var(--kovpack-label-blue); }
-.kovpack-editorial__posts--news .kovpack-editorial__post:target { border-color: var(--news-tone); }
+.kovpack-editorial .kovpack-editorial__posts--news .kovpack-editorial__post:target { border-color: var(--kovpack-line); }
+.kovpack-editorial__posts--news .kovpack-editorial__post:target h2 { text-decoration: underline 3px var(--news-tone); text-underline-offset: 6px; }
 .kovpack-editorial__posts--news .kovpack-editorial__media {
-    position: relative;
     margin: 0;
     overflow: hidden;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--corners-m);
     background: var(--kovpack-surface);
 }
 .kovpack-editorial__posts--news .kovpack-editorial__media img {
@@ -103,12 +106,7 @@
     border-radius: 0;
     transition: scale .8s var(--kovpack-ease);
 }
-.kovpack-editorial__posts--news .kovpack-editorial__copy {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: clamp(20px, 2.4vw, 36px);
-}
+.kovpack-editorial__posts--news .kovpack-editorial__copy { max-width: 46rem; }
 .kovpack-editorial__posts--news .kovpack-editorial__meta {
     display: flex;
     flex-wrap: wrap;
@@ -122,13 +120,10 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px 5px 10px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--news-tone) 12%, var(--kovpack-paper));
     color: var(--kovpack-ink);
     font-size: 12px;
     font-weight: 650;
-    letter-spacing: .1em;
+    letter-spacing: .12em;
     line-height: 1.2;
     text-transform: uppercase;
 }
@@ -141,12 +136,12 @@
     background: var(--news-tone);
 }
 .kovpack-editorial.kovpack-newsroom .kovpack-editorial__post h2 {
-    margin: 18px 0 0;
+    margin: 14px 0 0;
     font-family: var(--kovpack-font-display);
-    font-size: clamp(24px, 2.1vw, 32px);
+    font-size: clamp(26px, 2.6vw, 40px);
     font-weight: 620;
-    line-height: 1.1;
-    letter-spacing: -.02em;
+    line-height: 1.06;
+    letter-spacing: -.025em;
     overflow-wrap: normal;
     hyphens: auto;
 }
@@ -156,10 +151,10 @@
     line-height: 1.6;
 }
 .kovpack-editorial .kovpack-editorial__posts--news p.kovpack-editorial__summary {
-    margin-top: 14px;
+    margin-top: 16px;
     color: var(--kovpack-ink);
-    font-size: clamp(16px, 1.2vw, 18px);
-    line-height: 1.55;
+    font-size: clamp(17px, 1.3vw, 19px);
+    line-height: 1.5;
 }
 .kovpack-editorial__posts--news .kovpack-editorial__post a {
     color: var(--kovpack-brand);
@@ -167,50 +162,18 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
 }
-
-/* The newest post leads across both columns: photo and story side by side. */
-.kovpack-editorial__posts--news .kovpack-editorial__post:first-child {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    background:
-        radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--kovpack-kraft) 14%, transparent), transparent 45%),
-        var(--kovpack-paper);
-}
-.kovpack-editorial__posts--news .kovpack-editorial__post:first-child .kovpack-editorial__media { aspect-ratio: auto; min-height: 100%; }
-.kovpack-editorial__posts--news .kovpack-editorial__post:first-child .kovpack-editorial__copy {
-    justify-content: center;
-    padding: clamp(28px, 4vw, 64px);
-}
-.kovpack-editorial.kovpack-newsroom .kovpack-editorial__post:first-child h2 {
-    font-size: clamp(32px, 3.4vw, 54px);
-    line-height: 1.02;
-    letter-spacing: -.03em;
-}
-
 @media (hover: hover) {
-    .kovpack-editorial__posts--news .kovpack-editorial__post:hover {
-        border-color: color-mix(in srgb, var(--news-tone) 45%, var(--kovpack-line));
-        box-shadow: 0 24px 48px -32px rgb(15 42 51 / 35%);
-        translate: 0 -3px;
-    }
     .kovpack-editorial__posts--news .kovpack-editorial__post:hover .kovpack-editorial__media img { scale: 1.04; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .kovpack-editorial__posts--news .kovpack-editorial__post,
     .kovpack-editorial__posts--news .kovpack-editorial__media img { transition: none; }
-    .kovpack-editorial__posts--news .kovpack-editorial__post:hover { translate: none; }
     .kovpack-editorial__posts--news .kovpack-editorial__post:hover .kovpack-editorial__media img { scale: none; }
-}
-@media (max-width: 1100px) {
-    .kovpack-editorial__posts--news .kovpack-editorial__post:first-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
     .kovpack-newsroom__intro { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "lead"; }
     .kovpack-editorial .kovpack-newsroom__lead { margin: 18px 0 0; }
-    .kovpack-editorial__posts--news .kovpack-editorial__post:first-child { display: flex; }
-    .kovpack-editorial__posts--news .kovpack-editorial__post:first-child .kovpack-editorial__media { aspect-ratio: 16 / 10; min-height: 0; }
-    .kovpack-editorial__posts--news .kovpack-editorial__post:first-child .kovpack-editorial__copy { padding: clamp(20px, 2.4vw, 36px); }
+    .kovpack-editorial .kovpack-editorial__posts--news .kovpack-editorial__post { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .kovpack-editorial__posts--news .kovpack-editorial__media { aspect-ratio: 16 / 10; }
 }
 @media (max-width: 767px) {
     .kovpack-news--editorial .kovpack-news__track:not(#_) { grid-template-columns: minmax(0, 1fr); }
@@ -218,5 +181,4 @@
         grid-template-areas: "image byline" "image title" "image text";
     }
     .kovpack-news--editorial .kovpack-news__card:not(:first-child) .kovpack-news__title { grid-area: title; }
-    .kovpack-editorial__posts--news { grid-template-columns: minmax(0, 1fr); }
 }
